@@ -53,3 +53,7 @@ Therefore, at the level of intended mathematical statements, OpenAI's qualitativ
 ## Next steps
 
 Complete the theorem-definition and effective-encoding audit; independently review the retained arithmetic and geometric sources before an official upstream adoption. Seek a genuine joint comparison/terminal coordinate elimination rather than a new coefficient transformation. The 34-variable four-mark conic admits actual rational false positives under its own lifting hypotheses (research/coupled-receiver34-20261213, 22933a3447ca9ddd8a0dd1145baf57e51a069472). Neither this compression nor the OpenAI theorem resolves that rational-lifting obstruction. The 35/25/11 width records are unchanged.
+
+## Source-bundle and theorem-interface follow-up
+
+See the expanded [source map](SOURCE-MAP.md) and [OpenAI qualitative/effective audit](source/docs/audits/openai_vojta_interface_20261214.md). The latter supersedes the earlier provisional interface discussion, while retaining the distinction between the verified algebraic transformation, inherited theorem applications and final independent proof certification. The unresolved Sun v5 primary-source access is explicitly recorded. The request is for independent research review, not unconditional record adoption or an override.
