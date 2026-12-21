@@ -1,13 +1,15 @@
-"""Compare exact reduction data with the committed receipt."""
+"""Compare exact reduction and depth data with the committed receipts."""
 from pathlib import Path
 import subprocess
 import sys
 
 here = Path(__file__).resolve().parent
-run = subprocess.run(
-    [sys.executable, "-I", "-S", "-B", str(here / "check_reductions.py")],
-    cwd=here, check=True, stdout=subprocess.PIPE,
-)
-if run.stdout != (here / "receipt.txt").read_bytes():
-    raise SystemExit("finite reduction replay does not match receipt.txt")
-print("finite reduction receipt verified")
+for checker, receipt in (("check_reductions.py", "receipt.txt"),
+                         ("check_depths.py", "depth-receipt.txt")):
+    run = subprocess.run(
+        [sys.executable, "-I", "-S", "-B", str(here / checker)],
+        cwd=here, check=True, stdout=subprocess.PIPE,
+    )
+    if run.stdout != (here / receipt).read_bytes():
+        raise SystemExit(f"{checker} output does not match {receipt}")
+    print(f"{receipt} verified")
