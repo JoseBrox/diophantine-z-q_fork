@@ -28,4 +28,12 @@ noncomputable def maxAbsCoefficient : ℕ := referenceCoefficient 41600000
 def target : Prop := BoundedHeadline maxVariables maxDegree maxAbsCoefficient
 
 end Bounds
+
+namespace DegreeBound
+
+/-- `ℤ` is Diophantine in `ℚ`, by one polynomial within the three limits of `ZInQ.Bounds`. -/
+theorem headline_bounded : Bounds.target := by
+  sorry
+
+end DegreeBound
 end ZInQ

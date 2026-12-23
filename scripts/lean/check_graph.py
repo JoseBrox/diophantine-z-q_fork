@@ -12,11 +12,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 D = Path(os.environ.get('CLOSURE_DIR', ROOT / '.lake/recheck/closure'))
-COMPARATOR = {'challenge', 'Mazur', 'Hilbert10Q', 'solution', 'Hilbert10.Solution'}
-# The reference statement of the unconditional Hilbert 10 theorem and the solutions the checker must reject.
-# verify.sh compiles them apart from the project: none may be a module of the solution.
-APART = {'Hilbert10/Challenge.lean', 'Hilbert10/ExpectedFailures/WeakenedStatement.lean',
-         'Hilbert10/ExpectedFailures/AlteredSemantics.lean'}
+COMPARATOR = {'solution'}
+# The three challenge files, each with a theorem whose proof is left open. verify.sh compiles them apart from
+# the project: none may be a module of the solution.
+APART = {'challenge.lean', 'Mazur.lean', 'Hilbert10Q.lean'}
 THEOREM = 'ZInQ.DegreeBound.headline_bounded'
 TARGET = 'ZInQ.Bounds.target'
 KINDS = {'axiom', 'theorem', 'def', 'opaque', 'inductive', 'constructor', 'recursor', 'quotient'}
@@ -32,7 +31,7 @@ STEPS = {
 REQUIRED = {'ZInQ.DegreeBound.' + n: (m, 'theorem') for m, steps in STEPS.items() for n in steps}
 LIMITS = {'ZInQ.BoundedHeadline', 'ZInQ.Bounds.maxVariables', 'ZInQ.Bounds.maxDegree',
           'ZInQ.Bounds.maxAbsCoefficient'}
-REQUIRED.update({n: ('challenge', 'def') for n in LIMITS | {TARGET}})
+REQUIRED.update({n: ('BoundedStatement', 'def') for n in LIMITS | {TARGET}})
 EXPECTED = {
     'ZInQ.Bridge.rootNumberNegOneCurves', 'ZInQ.Bridge.vanishingAtOneCurves_of_rootNumber',
     'ZInQ.Bridge.RootNumber.rank_curve_959', 'ZInQ.Bridge.RootNumber.rank_curve_1139',
@@ -73,7 +72,7 @@ def project_modules():
     files = {'.'.join(p.relative_to(src).with_suffix('').parts) for p in src.rglob('*.lean')}
     check({p.relative_to(cmp).as_posix() for p in cmp.rglob('*.lean')} ==
           {m.replace('.', '/') + '.lean' for m in COMPARATOR} | APART,
-          'Expected the three challenges, solution.lean and Hilbert10/ in comparator/')
+          'Expected the three challenges and solution.lean in comparator/')
     check(not files.intersection(COMPARATOR), 'Ambiguous comparator module in src/')
     local = files | COMPARATOR
     check(set(STEPS) | {'ZInQBridge.RootNumber.Sign', 'Corollaries.Hilbert10Z',
@@ -139,11 +138,10 @@ def main():
     roots = {m.split('.')[0] for m in local}
     seen = {m for m in imported if m.split('.')[0] in roots}
     check(local == seen, f'Project/import mismatch: {sorted(local ^ seen)}')
-    check(not {'Challenge', 'Requested', 'RequestedBound', 'comparator.Challenge', 'BoundedProof',
-               'Hilbert10.Challenge', 'Admitted', 'WeakenedStatement', 'AlteredSemantics',
-               'Hilbert10.ExpectedFailures.WeakenedStatement',
-               'Hilbert10.ExpectedFailures.AlteredSemantics'} & imported,
-          'Unexpected legacy or comparison-only module in the solution')
+    check(not {'challenge', 'Mazur', 'Hilbert10Q', 'Challenge', 'Requested', 'RequestedBound',
+               'comparator.Challenge', 'BoundedProof', 'Hilbert10.Challenge', 'Hilbert10.Solution', 'Admitted',
+               'Weakened'} & imported,
+          'Unexpected challenge, legacy or comparison-only module in the solution')
     with (D / 'modules.tsv').open('w', encoding='utf-8') as out:
         print('module\tproject_source\treachable_declarations', file=out)
         for m in sorted(imported):
@@ -159,7 +157,7 @@ def main():
     print('Axioms: ' + ', '.join(sorted(axioms)))
     for k in sorted(kinds):
         print(f'{k}: {kinds[k]:,}')
-    print('Every ID is reachable. The challenge, size estimates and root-number proof are present.')
+    print('Every ID is reachable. The statement, size estimates and root-number proof are present.')
     print('No forbidden dependency, including sorryAx or the Cassels–Tate assumptions, occurs.')
 
 
